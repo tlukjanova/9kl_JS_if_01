@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript: zarošanās priekšraksts if · 9. klase</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  /* =========================================================
+     TRĪS KRĀSAS
+     1) FONS      – silts papīra tonis      #F5EFE6 (kartītes #FFFCF7)
+     2) TEKSTS    – tumši zilganpelēks      #2F3B4C
+     3) IZCĒLUMS  – silts dzintara oranžs   #E9852B (tumšāks teksts #B0560F, maigs fons #FBE3C8)
+     Zaļo/sarkano izmanto tikai atbilžu pārbaudei (pareizi/nepareizi).
+     ========================================================= */
+  :root{
+    --bg:#F5EFE6; --card:#FFFCF7; --ink:#2F3B4C; --muted:#6B7482; --line:#E6DDD0;
+    --hl:#E9852B; --hl-dark:#B0560F; --hl-soft:#FBE3C8; --hl-pale:#FDF3E6;
+    --code-bg:#F3ECE1;
+    --ok:#3F7D5A; --ok-soft:#E4EFE6; --bad:#B4463F; --bad-soft:#F6E1DD;
+    /* saderībai ar vecajiem nosaukumiem */
+    --accent:var(--ink); --accent-soft:#ECE6DC; --warn:var(--hl-dark); --warn-soft:var(--hl-pale);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:17px}
+  header.top{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+  .top-inner{max-width:860px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .top-inner .title{font-weight:700}
+  .top-inner .who{margin-left:auto;color:var(--muted);font-size:15px}
+  .progress{height:5px;background:var(--line)}
+  .progress > div{height:100%;width:0;background:var(--hl);transition:width .3s}
+  main{max-width:860px;margin:0 auto;padding:24px 20px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin:0 0 22px;box-shadow:0 1px 3px rgba(47,59,76,.05)}
+  h1{font-size:30px;line-height:1.25;margin:0 0 8px}
+  h2{font-size:24px;margin:0 0 12px}
+  h3{font-size:18px;margin:22px 0 8px}
+  .lead{color:var(--muted);margin:0 0 18px}
+  .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--ink);background:var(--accent-soft);padding:2px 10px;border-radius:99px;margin-bottom:10px}
+
+  /* svarīgais teksts – kā ar marķieri */
+  .lesson b, .lesson strong, .terms b{background:linear-gradient(transparent 55%, var(--hl-soft) 55%);padding:0 2px;font-weight:700}
+
+  code{font-family:Consolas,"Courier New",monospace;background:var(--code-bg);padding:1px 6px;border-radius:5px;font-size:.92em}
+  pre{font-family:Consolas,"Courier New",monospace;background:var(--code-bg);border:1px solid var(--line);border-left:4px solid #CBBFAD;border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:15px;line-height:1.55;margin:12px 0}
+  pre code{background:none;padding:0}
+  .kw{color:var(--hl-dark);font-weight:700}.str{color:#5E6B7D}.num{color:var(--hl-dark)}.com{color:#8E95A0;font-style:italic}.fn{color:var(--ink);font-weight:600}
+  table.ops{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+  table.ops th,table.ops td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  table.ops th{background:var(--accent-soft)}
+  table.ops td:first-child code{font-size:17px;font-weight:800;color:var(--hl-dark);background:var(--hl-pale)}
+  .note{border-radius:10px;padding:12px 16px;margin:14px 0}
+  .note.info{background:var(--accent-soft)}
+  .note.warn{background:var(--hl-pale);border-left:4px solid var(--hl)}
+
+  /* jēdzieni */
+  .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+  .term{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+  .term .t{font-weight:800;font-size:19px;margin-bottom:4px}
+  .term .en{font-size:16px;font-weight:600;margin:4px 0 10px;color:var(--muted)}
+  .term .en code{white-space:nowrap;font-size:20px;font-weight:800;padding:4px 10px;border-radius:7px;background:var(--hl-soft);color:var(--hl-dark);display:inline-block;margin-top:2px}
+  .term code{white-space:nowrap}
+
+  /* pieraksts burtnīcā – IZCĒLUMA krāsā */
+  .pieraksts{position:relative;margin:30px 0 18px;padding:24px 18px 14px 38px;border:2px solid var(--hl);border-radius:12px;
+    background-color:var(--hl-pale);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#F1DEC6 27px,#F1DEC6 28px)}
+  .pieraksts::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:#EDB98A}
+  .pen-badge{position:absolute;top:-16px;left:14px;background:var(--hl);color:#fff;font-weight:800;font-size:15px;padding:4px 14px 4px 8px;border-radius:99px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .pieraksts table.ops td{background:var(--card)}
+  .pr-title{font-size:24px;font-weight:800}
+  .pr-sub{color:var(--muted)}
+
+  /* piemēri */
+  .ex-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .ex{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 200px;column-gap:16px;align-items:center}
+  .ex .kind,.ex h4{grid-column:1/-1}
+  .ex h4{margin:0 0 4px;font-size:16px}
+  .ex .kind{font-size:13px;font-weight:700;color:var(--hl-dark)}
+  .ex pre{font-size:14px;margin:8px 0}
+  .ex .io{background:var(--accent-soft);border-radius:8px;padding:8px 10px;font-size:15px}
+  .ex .io b{color:var(--ink)}
+  @media (max-width:600px){.ex{grid-template-columns:1fr}}
+
+  /* gatavā lapa */
+  .browser{border:1px solid #D6CCBD;border-radius:10px;overflow:hidden;background:#fff;margin:12px 0 8px;box-shadow:0 4px 14px rgba(47,59,76,.07)}
+  .browser-bar{background:var(--accent-soft);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .browser-bar .dots span{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;background:#CBBFAD !important}
+  .browser-bar .addr{flex:1;background:#fff;border-radius:6px;padding:3px 10px;font-family:Consolas,monospace}
+  .browser iframe{width:100%;height:230px;border:0;display:block}
+  .codeexp-wrap{overflow-x:auto;margin:12px 0}
+  table.codeexp{border-collapse:collapse;width:100%;font-size:14.5px}
+  table.codeexp td{border-bottom:1px solid var(--line);padding:5px 10px;vertical-align:top}
+  table.codeexp td.ln{color:#8E95A0;text-align:right;width:32px;font-family:Consolas,monospace}
+  table.codeexp td.cd{font-family:Consolas,"Courier New",monospace;white-space:pre;background:var(--code-bg);width:52%}
+  table.codeexp tr.part td{background:var(--ink);color:var(--card);font-weight:700;font-size:14px;letter-spacing:.03em}
+  table.codeexp tr.key td.cd{background:var(--hl-soft)}
+  table.codeexp tr.key td.ex2{font-weight:600;background:var(--hl-pale)}
+  details.full{margin:10px 0}
+  details.full summary{cursor:pointer;font-weight:600;color:var(--hl-dark)}
+  figure.pic{margin:16px 0;text-align:center}
+  figure.pic img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px}
+  figure.pic figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+
+  /* soļi */
+  .sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .sec-head h2{margin:0;flex:1;min-width:220px}
+  .sec-status{font-weight:700;color:var(--ok)}
+  .btn.small{padding:6px 14px;font-size:15px}
+  .sec.sec-closed{padding-top:16px;padding-bottom:16px}
+  .sec.sec-closed .sec-head{margin-bottom:0}
+  .sec.sec-closed .lesson:not(.hidden){margin-top:14px}
+  .sec-done{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--hl-pale);border:2px solid var(--hl);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .sd-text{font-weight:800;font-size:18px;flex:1}
+  .top-inner .step{font-size:14px;font-weight:700;color:var(--hl-dark);background:var(--hl-pale);padding:2px 10px;border-radius:99px}
+  /* kontrolsaraksts */
+  .checklist{margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:16px 18px}
+  .checklist .cl-title{font-weight:800;font-size:17px;margin-bottom:6px}
+  .checklist label{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;cursor:pointer;border-radius:8px}
+  .checklist label:hover{background:var(--card)}
+  .checklist input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--hl);flex-shrink:0}
+  .checklist .cl-note{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--hl-pale);border-left:4px solid var(--hl);font-size:15.5px}
+  .checklist .cl-note svg{flex-shrink:0;margin-top:2px}
+
+  /* form */
+  label.fl{display:block;font-weight:600;margin:12px 0 4px}
+  input[type=text],input[type=password],input[type=number],textarea{font:inherit;padding:9px 12px;border:1px solid #D6CCBD;border-radius:8px;width:100%;max-width:380px;background:#fff;color:var(--ink)}
+  textarea{max-width:100%;min-height:110px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--hl);outline-offset:1px;border-color:var(--hl)}
+  .btn{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 20px;cursor:pointer;background:var(--ink);color:var(--card)}
+  .btn:hover{background:#3D4B60}
+  .btn:disabled{background:#B9B2A7;cursor:not-allowed}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--ink)}
+  .btn.big{font-size:18px;padding:12px 26px;background:var(--hl);color:#fff}
+  .btn.big:hover{background:#D9741B}
+  .btn.big:disabled{background:#B9B2A7}
+  .err{color:var(--bad);font-size:15px;margin-top:8px;min-height:1.2em}
+
+  /* questions */
+  .quiz{border-top:2px dashed var(--line);margin-top:22px;padding-top:6px}
+  .quiz-title{font-weight:700;color:var(--muted);margin:14px 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+  .q{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .q .qtext{font-weight:600;margin-bottom:6px}
+  .q pre{margin:8px 0 10px;background:var(--card)}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;margin:6px 0;cursor:pointer;background:var(--card)}
+  .opt:hover{border-color:var(--hl)}
+  .opt input{margin-top:6px;accent-color:var(--hl)}
+  .opt.correct{background:var(--ok-soft);border-color:var(--ok)}
+  .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+  .opt.disabled{cursor:default}
+  .qactions{margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .verdict{font-weight:700}
+  .verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+  .explain{display:none;margin-top:10px;padding:12px 14px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:16px}
+  .explain.show{display:block}
+
+  /* final */
+  #final .q .num-badge{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:var(--ink);color:var(--card);font-size:14px;margin-right:8px}
+  .askbox{margin:22px 0 8px;padding:16px 18px;border-radius:12px;border:2px solid var(--hl);background:var(--hl-pale)}
+  .askbox .ask-title{font-weight:800;font-size:18px;margin-bottom:4px}
+  .askbox p{margin:0 0 8px;font-size:15.5px}
+  .confirm-box{margin-top:14px;padding:16px 18px;border-radius:12px;border:2px solid var(--hl);background:var(--hl-pale)}
+  .cb-text{font-size:17px;margin-bottom:4px}
+  table.res{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px;background:var(--card)}
+  table.res th,table.res td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  table.res th{background:var(--accent-soft)}
+  table.res td.ok{color:var(--ok);font-weight:700;white-space:nowrap}
+  table.res td.bad{color:var(--bad);font-weight:700;white-space:nowrap}
+  #printArea{display:none}
+  @media print{
+    body > *:not(#printArea){display:none !important}
+    #printArea{display:block !important}
+    @page{size:A4;margin:12mm}
+  }
+  .result-box{border-radius:12px;padding:18px 20px;margin-top:18px;display:none;border:1px solid var(--line)}
+  .result-box.show{display:block}
+  .result-box .score{font-size:28px;font-weight:800}
+  .status-line{margin:6px 0;font-size:16px}
+  .hidden{display:none !important}
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+  .demo-out{margin-top:8px;font-weight:700;min-height:1.6em}
+  footer{text-align:center;color:var(--muted);font-size:14px;margin-top:30px}
+  @media (max-width:600px){.card{padding:20px 16px}h1{font-size:25px}body{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <span class="title">JavaScript · Zarošanās priekšraksts <code>if</code></span>
+    <span class="step" id="stepLabel"></span>
+    <span class="who" id="whoLabel"></span>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+  <!-- ====== SĀKUMS: reģistrācija ====== -->
+  <section class="card" id="start">
+    <span class="tag">9. klase · Programmēšana</span>
+    <h1>Zarošanās priekšraksts <code>if</code></h1>
+    <p class="lead">Lasi tekstu pa daļām. Pēc katras daļas atbildi uz jautājumiem un uzreiz pārbaudi sevi. Materiāla beigās ir 10 kontroljautājumi. Tavs rezultāts tiks saglabāts PDF failā un nosūtīts skolotājai.</p>
+    <label class="fl" for="inVards">Vārds</label>
+    <input type="text" id="inVards" autocomplete="given-name">
+    <label class="fl" for="inUzvards">Uzvārds</label>
+    <input type="text" id="inUzvards" autocomplete="family-name">
+    <label class="fl" for="inKlase">Klase</label>
+    <input type="text" id="inKlase" placeholder="piemēram, 9.a">
+    <div class="err" id="startErr"></div>
+    <button class="btn big" onclick="sakt()">Sākt</button>
+  </section>
+
+  <div id="content" class="hidden"></div>
+
+  <!-- ====== KONTROLTESTS ====== -->
+  <section class="card hidden" id="final">
+    <span class="tag">Noslēgums</span>
+    <h2>Gala tests: 10 jautājumi</h2>
+    <p class="lead">Tu esi izgājis visas daļas! Par šiem jautājumiem tu saņemsi <b>punktus</b>. Atbildi uz visiem un tad spied <b>Pārbaudīt testu</b>. Atbildes vari mainīt tikai līdz pārbaudei.</p>
+    <div id="finalQs"></div>
+    <div class="askbox">
+      <div class="ask-title">Tavi jautājumi skolotājai</div>
+      <p>Vai mācību laikā radās jautājumi? Pārraksti tos no burtnīcas šeit. Tie tiks nosūtīti skolotājai kopā ar tavu rezultātu. Ja jautājumu nav, atstāj lauku tukšu.</p>
+      <textarea id="jautajumi" placeholder="Piemēram: Es nesaprotu, kāpēc pēc if (…) nedrīkst likt semikolu."></textarea>
+    </div>
+    <div class="err" id="finalErr"></div>
+    <button class="btn big" id="btnFinal" onclick="sagatavotParbaudi()">Pārbaudīt testu</button>
+    <div class="confirm-box hidden" id="confirmBox">
+      <div class="cb-text"><b>Vai tiešām pabeigt testu?</b> Pēc pārbaudes atbildes mainīt vairs nevarēs.</div>
+      <div class="qactions">
+        <button class="btn big" onclick="parbauditTestu()">Jā, pārbaudīt testu</button>
+        <button class="btn ghost" onclick="atceltParbaudi()">Atcelt</button>
+      </div>
+    </div>
+    <div class="result-box" id="resultBox">
+      <div class="score" id="scoreLine"></div>
+      <div class="status-line" id="pdfStatus"></div>
+      <div class="status-line" id="mailStatus"></div>
+      <div class="qactions">
+        <button class="btn ghost" onclick="izveidotPDF()">Lejupielādēt PDF vēlreiz</button>
+        <button class="btn ghost" onclick="drukatPDF()">Saglabāt PDF caur drukāšanu</button>
+        <button class="btn ghost hidden" id="btnResend" onclick="sutitEpastu()">Sūtīt skolotājai vēlreiz</button>
+      </div>
+      <div id="resultTable"></div>
+    </div>
+  </section>
+
+  <footer>Mācību materiāls · JavaScript · Zarošanās priekšraksts if</footer>
+</main>
+
+<div id="printArea"></div>
+<script>
+/* =========================================================
+   IESTATĪJUMI
+   ========================================================= */
+const SKOLOTAJAS_EPASTS = "tlukjanova78@gmail.com";
+const TEMATS = "JavaScript: zarošanās priekšraksts if";
+
+/* ---------- vienkārša koda izcelšana ---------- */
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hl(src){
+  const re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|\b(if|else|let|function|true|false)\b|\b(\d+(?:\.\d+)?)\b|\b(alert|Number|prompt)\b/g;
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += esc(src.slice(last,m.index));
+    if(m[1]) out += '<span class="com">'+esc(m[1])+'</span>';
+    else if(m[2]) out += '<span class="str">'+esc(m[2])+'</span>';
+    else if(m[3]) out += '<span class="kw">'+m[3]+'</span>';
+    else if(m[4]) out += '<span class="num">'+m[4]+'</span>';
+    else if(m[5]) out += '<span class="fn">'+m[5]+'</span>';
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+function codeBlock(src){return '<pre><code>'+hl(src)+'</code></pre>';}
+
+const PEN = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1-4.2L15.6 5.2l3.2 3.2L7.2 20z" fill="#2f5bea" stroke="#1d2433" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.6 5.2l1.8-1.8a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3l-1.8 1.8z" fill="#e57373" stroke="#1d2433" stroke-width="1.4"/><path d="M3 21l1-4.2 3.2 3.2z" fill="#1d2433"/></svg>';
+function pieraksts(inner, label){
+  return '<div class="pieraksts"><div class="pen-badge">'+PEN+(label||'Pieraksti burtnīcā')+'</div>'+inner+'</div>';
+}
+
+/* ---------- gatavās tīmekļa lapas piemērs ---------- */
+const WEB_LINES = [
+ ['<!DOCTYPE html>','HTML dokumenta sākums – norāda, ka šī ir HTML5 lapa.','h'],
+ ['<html>','Visa lapa atrodas starp <code>&lt;html&gt;</code> un <code>&lt;/html&gt;</code>.','h'],
+ ['<head>','Galva – informācija par lapu (lapā nav redzama).','h'],
+ ['  <meta charset="UTF-8">','Lai pareizi rādītu latviešu burtus: ā, č, ē, š, ž …','h'],
+ ['  <title>Atrakcija</title>','Nosaukums pārlūka cilnē.','h'],
+ ['</head>','Galvas beigas.','h'],
+ ['<body>','Sākas lapas <b>redzamā</b> daļa.','h'],
+ ['  <h2>Vai drīksti braukt ar atrakciju?</h2>','Virsraksts – liels teksts lapas augšā.','h'],
+ ['  <label for="augums">Tavs augums (cm):</label>','Uzraksts. <code>for="augums"</code> piesaista to ievades laukam.','h'],
+ ['  <input type="number" id="augums">','Skaitļa ievades lauks. Pēc <code>id="augums"</code> JavaScript to atradīs.','h'],
+ ['  <button onclick="parbaudit()">Pārbaudīt</button>','Poga. Nospiežot (<code>onclick</code>), izpildās funkcija <code>parbaudit()</code>.','h'],
+ ['  <p id="rez"></p>','Tukša rindkopa – vieta atbildei. Tās vārds ir <code>rez</code>.','h'],
+ ['  <script>','Sākas JavaScript kods.','j'],
+ ['    function parbaudit() {','Funkcija – izpildās, kad nospiež pogu.','j'],
+ ['      let a = Number(augums.value);','Nolasa ievadīto (<code>augums.value</code>), pārvērš skaitlī (<code>Number</code>) un saglabā mainīgajā <code>a</code>.','j'],
+ ['      if (a >= 140) {','<b>NOSACĪJUMS:</b> vai augums ir vismaz 140 cm? Rezultāts ir <code>true</code> vai <code>false</code>.','k'],
+ ['        rez.innerHTML = "Vari braukt!";','Ja <b>patiess</b> (<code>true</code>) – lapā izvada „Vari braukt!” …','k'],
+ ['        rez.style.color = "green";','… un nokrāso tekstu zaļu.','k'],
+ ['      } else {','<b>Citādi</b> – ja nosacījums ir <b>aplams</b> (<code>false</code>):','k'],
+ ['        rez.innerHTML = "Vēl jāpaaugas līdz 140 cm.";','izvada citu tekstu …','k'],
+ ['        rez.style.color = "red";','… un nokrāso to sarkanu.','k'],
+ ['      }','<code>if … else</code> beigas.','k'],
+ ['    }','Funkcijas beigas.','j'],
+ ['  </scr'+'ipt>','JavaScript koda beigas.','j'],
+ ['</body>','Redzamās daļas beigas.','h'],
+ ['</html>','Lapas beigas.','h']
+];
+const WEB_CODE = WEB_LINES.map(l=>l[0]).join("\n");
+
+function webTableHtml(){
+  let h = '<div class="codeexp-wrap"><table class="codeexp"><tr class="part"><td colspan="3">HTML KODS – kas ir lapā</td></tr>';
+  WEB_LINES.forEach((l,i)=>{
+    if(i===12) h += '<tr class="part"><td colspan="3">JAVASCRIPT KODS – ko lapa dara (starp &lt;script&gt; un &lt;/script&gt;)</td></tr>';
+    if(i===24) h += '<tr class="part"><td colspan="3">BEIGAS</td></tr>';
+    h += '<tr class="'+(l[2]==='k'?'key':'')+'"><td class="ln">'+(i+1)+'</td><td class="cd">'+hl(l[0])+'</td><td class="ex2">'+l[1]+'</td></tr>';
+  });
+  return h + '</table></div>';
+}
+
+/* =========================================================
+   MĀCĪBU TEKSTS + STARPJAUTĀJUMI
+   ========================================================= */
+/* ---------- 5. daļas piemērs: paroles pārbaude ---------- */
+const PAR_HTML = [
+ ['<h1>Welcome</h1>','Virsraksts <code>&lt;h1&gt;</code> – lielākais teksts lapā.'],
+ ['<p>','Rindkopa – tajā ir uzraksts un ievades lauks.'],
+ ['    <label for="parole">Ievadi paroli:</label>','Uzraksts. <code>for="parole"</code> piesaista to ievades laukam ar <code>id="parole"</code>.'],
+ ['    <input type="password" id="parole">','<b>Paroles lauks</b> – ievadītie simboli redzami kā punktiņi. Pēc <code>id="parole"</code> JavaScript to atradīs.'],
+ ['</p>','Rindkopas beigas.'],
+ ['<button onclick="pieslegties()">Pieslēgties</button>','<b>Poga.</b> Nospiežot (<code>onclick</code>), izpildās funkcija <code>pieslegties()</code>.']
+];
+const PAR_JS = [
+ ['let pareiza_parole = "Skola2025!";','Mainīgais ar <b>pareizo paroli</b>, ar kuru salīdzinās ievadīto.',''],
+ ['function pieslegties() {','Funkcija – izpildās, kad nospiež pogu „Pieslēgties”.',''],
+ ['    let iev_parole = parole.value;','<code>parole.value</code> nolasa ievadīto tekstu un saglabā mainīgajā <code>iev_parole</code>.',''],
+ ['    if (iev_parole == pareiza_parole) {','<b>NOSACĪJUMS:</b> vai ievadītā parole ir vienāda (<code>==</code>) ar pareizo?','k'],
+ ['        alert("Pareizi!");','Ja <b>patiess</b> (<code>true</code>) – paziņojuma logā „Pareizi!”.','k'],
+ ['    } else {','<b>Citādi</b> – ja nosacījums <b>aplams</b> (<code>false</code>):','k'],
+ ['        alert("Kļūda!");','paziņojuma logā „Kļūda!” …','k'],
+ ['        parole.value = "";','… un notīra ievades lauku (ieliek tukšu tekstu), lai var ievadīt no jauna.','k'],
+ ['    }','<code>if … else</code> beigas.','k'],
+ ['}','Funkcijas beigas.','']
+];
+const PAR_PAGE = '<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8"><title>Welcome</title></head>\n<body>\n'
+  + PAR_HTML.map(l=>l[0]).join("\n") + '\n<scr'+'ipt>\n' + PAR_JS.map(l=>l[0]).join("\n") + '\n</scr'+'ipt>\n</body>\n</html>';
+const ALERT_SHIM = '<scr'+'ipt>window.alert=function(m){var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-family:Segoe UI,Arial,sans-serif";d.innerHTML=\'<div style="background:#fff;border-radius:10px;padding:14px 18px;min-width:280px;box-shadow:0 6px 24px rgba(0,0,0,.3)"><div style="font-weight:600;margin-bottom:6px">Šī lapa saka</div><div class="m"></div><div style="text-align:right;margin-top:12px"><button style="background:#0b57d0;color:#fff;border:0;border-radius:16px;padding:6px 20px;font-weight:600;cursor:pointer">OK</button></div></div>\';d.querySelector(".m").textContent=m;d.querySelector("button").onclick=function(){d.remove()};document.body.appendChild(d);};</scr'+'ipt>';
+function lineTable(lines, title, startNr){
+  let h = '<div class="codeexp-wrap"><table class="codeexp"><tr class="part"><td colspan="3">'+title+'</td></tr>';
+  lines.forEach((l,i)=>{
+    h += '<tr class="'+(l[2]==='k'?'key':'')+'"><td class="ln">'+(startNr+i)+'</td><td class="cd">'+hl(l[0])+'</td><td class="ex2">'+l[1]+'</td></tr>';
+  });
+  return h + '</table></div>';
+}
+
+const SECTIONS = [
+{
+  title:"1. Kā programma pieņem lēmumu?",
+  html:`
+  ${pieraksts('<div class="pr-title">Tēma: Zarošanās priekšraksts <code>if</code></div><div class="pr-sub">Programmēšana JavaScript valodā</div>', 'Pieraksti burtnīcā tēmu')}
+  <p>Atceries, kas notiek, kad tu ievadi e-klasē lietotājvārdu un paroli. Dažreiz parādās <b>„Sveicināti e-klasē!”</b>, bet dažreiz – <b>„Nepareizi ievadīts lietotājvārds vai parole”</b>.</p>
+  <figure class="pic"><img src="data:image/png;base64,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" alt="E-klases pieslēgšanās logs: pareizi dati – Sveicināti e-klasē!, nepareizi – kļūdas paziņojums" style="max-width:640px"><figcaption>Viena poga „Pieslēgties” – divi iespējamie rezultāti</figcaption></figure>
+  <p>Dators pats nedomā. Programmētājs jau iepriekš ir uzrakstījis noteikumu:</p>
+  <div class="note info"><b>Ja</b> dati ir pareizi → pieslēdz, <b>citādi</b> → parāda kļūdu.</div>
+  <p>Līdz šim tavas programmas izpildīja visas komandas pēc kārtas: nolasīja skaitļus, aprēķināja, izvadīja. Tagad programma iemācīsies <b>izvēlēties</b> – darīt vienu vai citu darbību. To sauc par <b>zarošanos</b>, jo programmas ceļš sadalās divos zaros.</p>
+  <h3>Kas ir nosacījums?</h3>
+  <p><b>Nosacījums</b> ir jautājums, uz kuru programma var atbildēt tikai ar „jā” vai „nē”. JavaScript valodā „jā” ir <code>true</code> (patiess), bet „nē” ir <code>false</code> (aplams).</p>
+  <ul>
+    <li>Vai stunda ir beigusies? → <code>true</code> vai <code>false</code></li>
+    <li>Vai atzīme ir vismaz 4? → <code>true</code> vai <code>false</code></li>
+    <li>Vai ievadītā parole sakrīt ar pareizo? → <code>true</code> vai <code>false</code></li>
+  </ul>
+  <p>Programmēšanā šādu lēmumu pieņem ar priekšrakstu <code>if</code> (angļu val. „ja”).</p>
+  ${pieraksts(`<div style="margin-bottom:10px"><b style="font-size:19px">Zarošanās</b> – programmas daļa, kurā programma <b>izvēlas</b>, kuru darbību izpildīt, atkarībā no nosacījuma. JavaScript valodā to veido ar priekšrakstu <code>if</code>.</div>
+  <div><b style="font-size:19px">Nosacījums</b> – izteiksme (jautājums), kuras vērtība ir <b>patiess</b> (<code>true</code>) vai <b>aplams</b> (<code>false</code>). Piemēram: <code>atzime &gt;= 4</code></div>`, 'Pieraksti burtnīcā: kas ir zarošanās un kas ir nosacījums')}`,
+  questions:[
+    {q:"Kas ir nosacījums programmēšanā?",
+     options:["Mainīgā nosaukums, piemēram, vards","Izteiksme, kuras vērtība ir true vai false","Komanda, kas izvada tekstu paziņojuma logā","Ievades lauks tīmekļa lapā"],
+     correct:1,
+     explain:"Nosacījums ir „jautājums”, uz kuru atbilde ir tikai <code>true</code> (jā) vai <code>false</code> (nē). Pēc šīs atbildes programma izvēlas, ko darīt."},
+    {q:"Kurai programmai noteikti vajag zarošanos?",
+     options:["Programmai, kas saskaita divus skaitļus un izvada summu","Programmai, kas izvada tekstu „Sveiki, pasaule!”","Programmai, kas pārbauda paroli un parāda „Pareizi!” vai „Kļūda!”","Programmai, kas aprēķina kvadrātsakni ar Math.sqrt()"],
+     correct:2,
+     explain:"Tikai paroles pārbaudē programmai jāizvēlas viens no diviem rezultātiem. Pārējās programmas vienmēr dara vienu un to pašu – tām lēmums nav vajadzīgs."}
+  ]
+},
+{
+  title:"2. Salīdzināšanas operatori",
+  html:`
+  <p>Lai uzrakstītu nosacījumu, mēs parasti <b>salīdzinām</b> divas vērtības. Tam izmanto salīdzināšanas operatorus. Salīdzināšanas rezultāts vienmēr ir <code>true</code> vai <code>false</code>.</p>
+  ${pieraksts(`  <table class="ops">
+    <tr><th>Operators</th><th>Nozīme</th><th>Piemērs</th><th>Rezultāts, ja x = 4</th></tr>
+    <tr><td><code>==</code></td><td>vienāds ar</td><td><code>x == 7</code></td><td>false</td></tr>
+    <tr><td><code>!=</code></td><td>nav vienāds ar</td><td><code>x != 7</code></td><td>true</td></tr>
+    <tr><td><code>&gt;</code></td><td>lielāks par</td><td><code>x &gt; 7</code></td><td>false</td></tr>
+    <tr><td><code>&lt;</code></td><td>mazāks par</td><td><code>x &lt; 7</code></td><td>true</td></tr>
+    <tr><td><code>&gt;=</code></td><td>lielāks vai vienāds ar</td><td><code>x &gt;= 7</code></td><td>false</td></tr>
+    <tr><td><code>&lt;=</code></td><td>mazāks vai vienāds ar</td><td><code>x &lt;= 7</code></td><td>true</td></tr>
+  </table><p style="margin:8px 0 0"><code>=</code> piešķir vērtību, <code>==</code> salīdzina.</p>`, 'Pieraksti burtnīcā salīdzināšanas operatorus')}
+  <div class="note warn"><b>Uzmanību!</b> Viena vienādības zīme <code>=</code> <b>piešķir</b> vērtību mainīgajam (<code>x = 5</code> – „ieliec x vērtību 5”). Divas vienādības zīmes <code>==</code> <b>salīdzina</b> (<code>x == 5</code> – „vai x ir vienāds ar 5?”).</div>
+  <p>Zīmes <code>&gt;=</code> un <code>&lt;=</code> vienmēr raksta šādā secībā: vispirms <code>&gt;</code> vai <code>&lt;</code>, tad <code>=</code>. Pieraksts <code>=&gt;</code> nav salīdzināšana!</p>`,
+  questions:[
+    {q:"Dots: let x = 4; Kura izteiksme ir true?",
+     options:["x > 7","x == 7","x <= 4","x != 4"],
+     correct:2,
+     explain:"<code>x &lt;= 4</code> nozīmē „x ir mazāks par 4 vai vienāds ar 4”. Tā kā x ir tieši 4, rezultāts ir <code>true</code>. Pārējās izteiksmes ir <code>false</code>."},
+    {q:"Ar ko atšķiras = no ==?",
+     options:["Nekā neatšķiras, abus var lietot vienādi","= piešķir vērtību, bet == salīdzina divas vērtības","= salīdzina skaitļus, bet == salīdzina tekstus","== piešķir vērtību divreiz"],
+     correct:1,
+     explain:"<code>=</code> ir piešķiršana (ieliek vērtību mainīgajā). <code>==</code> ir salīdzināšana (jautā, vai vērtības ir vienādas). Nosacījumā vajag <code>==</code>."},
+    {q:"Kā JavaScript valodā pierakstīt „atzīme ir vismaz 4”?",
+     options:["atzime > 4","atzime => 4","atzime = 4","atzime >= 4"],
+     correct:3,
+     explain:"„Vismaz 4” nozīmē 4 vai vairāk, tātad <code>&gt;=</code>. Pieraksts <code>&gt; 4</code> neietvertu pašu 4, bet <code>=&gt;</code> nav salīdzināšanas operators."}
+  ]
+},
+{
+  title:"3. Vienkāršais if",
+  html:`
+  <p>Vienkāršākajā zarošanās veidā darbība tiek izpildīta <b>tikai tad, ja nosacījums izpildās</b>. Ja neizpildās – programma šo darbību vienkārši izlaiž.</p>
+  ${pieraksts(`<b>Vienkāršais zarojums</b>
+  ${codeBlock("if (nosacījums) {\n   darbība;\n}")}
+  <ul>
+    <li>Nosacījumu raksta <b>apaļajās iekavās</b> <code>( )</code>.</li>
+    <li>Darbības, kas jāizpilda, raksta <b>figūriekavās</b> <code>{ }</code>. Tur var būt arī vairākas komandas.</li>
+    <li><code>if</code> raksta ar mazajiem burtiem (<code>If</code> vai <code>IF</code> nestrādās).</li>
+  </ul>`, 'Pieraksti burtnīcā')}
+  <h3>Piemērs: pilngadība</h3>
+  <p>Ja vecums nav mazāks par 18, tad tu esi pilngadīgs.</p>
+  <figure class="pic"><img src="data:image/png;base64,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" alt="Blokshēma: ja vecums >= 18, izvada „Ir pilngadīgs”, citādi neko nedara" style="max-width:380px"><figcaption>Vienkāršais zarojums: ja nosacījums neizpildās, darbību izlaiž</figcaption></figure>
+  ${codeBlock('let vecums = Number(prompt("Cik tev ir gadu?"));\nif (vecums >= 18) {\n   alert("Ir pilngadīgs");\n}')}
+  <p>Ja ievada 20, parādās paziņojums. Ja ievada 15, nosacījums ir <code>false</code> un nekas netiek izvadīts.</p>`,
+  questions:[
+    {q:"Kas notiks, izpildot šo kodu?",
+     code:'let vecums = 15;\nif (vecums >= 18) {\n   alert("Ir pilngadīgs");\n}',
+     options:["Parādīsies „Ir pilngadīgs”","Programma ziņos par kļūdu","Nekas netiks izvadīts","Parādīsies „false”"],
+     correct:2,
+     explain:"15 &gt;= 18 ir <code>false</code>, tāpēc darbība figūriekavās tiek izlaista. Vienkāršajam <code>if</code> nav „citādi” zara, tāpēc nekas netiek izvadīts."},
+    {q:"Kurš pieraksts ir pareizs?",
+     options:["if a > 5 { alert(\"Liels\"); }","if (a > 5) { alert(\"Liels\"); }","If (a > 5) { alert(\"Liels\"); }","if [a > 5] { alert(\"Liels\"); }"],
+     correct:1,
+     explain:"Nosacījumam jābūt apaļajās iekavās <code>( )</code>, darbībai – figūriekavās <code>{ }</code>, un <code>if</code> raksta ar mazo burtu."}
+  ]
+},
+{
+  title:"4. Pilnais zarojums: if … else",
+  html:`
+  <p>Bieži vajag izvēlēties starp <b>divām</b> darbībām: ja nosacījums izpildās – izpilda vienu darbību, bet, ja neizpildās – citu. Tam izmanto <code>else</code> (angļu val. „citādi”).</p>
+  ${pieraksts(`<b>Pilnais zarojums</b>${codeBlock("if (nosacījums) {\n    darbība1;   // ja patiess (true)\n} else {\n    darbība2;   // ja aplams (false)\n}")}<div>Vienmēr izpildās <b>tieši viens</b> zars. Pēc <code>else</code> nosacījumu neraksta.</div>`, 'Pieraksti burtnīcā')}
+  <h3>Abas zarošanās konstrukcijas blakus</h3>
+  <figure class="pic"><img src="data:image/png;base64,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/IHWEnAEQpHjQOhHE+TM+K5jyLhQIBQ5CoQOVOFskqWRK+NCgVDkKBAO3DibLxezRHLXBEKR40BoeYBwMZ8IhAKhyJEgdCllJo3j0BFzVCAUOQqEw3iSJxKtFwhFjpq2Ngm9gUAoEIpIxoxAKCIQigiEIpLALRCKCIQiAqGIQCgQinyumfXwjsrMeoFQ5GgQYqUnO5Q1ZgRCkaNBqDWbdoBYfSarrQmEIsdZd9T2gxCJo7PUl1i9QChylBW4h0mW5/N5FrkdgVAgFDnWXhSLPIuHtiyDLxCKHEcTxtlskkbDgeTLCIQixxkTOhgTBoFny/6EAqHIsbyjrT8ajWbrTJARCEWOFieUPesFQpHjzycUEQhFBEKBUEQgFBEIRQRCgVBEIBQRCEUEQoFQ5INDmGj2QOS9xG4JhCI7NKHIe0oqEIpsQzjPRN5RHh4FQpGq1GtaOpmJvKdMArz7RERERER+HWlpIu8rogdFRERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERD6d/D8VyPYjl0DqvgAAAABJRU5ErkJggg==" alt="Zarošanās konstrukcijas: vienkāršais if un if … else" style="max-width:620px"><figcaption>Vienkāršajā zarojumā ir tikai <code>if</code>, pilnajā zarojumā – <code>if</code> un <code>else</code></figcaption></figure>
+  <figure class="pic"><img src="data:image/png;base64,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" alt="Blokshēma: ja atzīme >= 4, izvada „Sekmīgs”, citādi „Nesekmīgs”" style="max-width:460px"><figcaption>Pilnais zarojums: „jā” zars vai „nē” zars – vienmēr izpildās tieši viens</figcaption></figure>
+  ${codeBlock('let atzime = Number(prompt("Ievadi atzīmi:"));\nif (atzime >= 4) {\n    alert("Sekmīgs");\n} else {\n    alert("Nesekmīgs");\n}')}
+  <div class="note info">No abiem zariem vienmēr izpildās <b>tieši viens</b>: vai nu tas, kas ir pēc <code>if</code>, vai tas, kas ir pēc <code>else</code>. Nekad abi vienlaikus un nekad neviens.</div>
+  <p>Pēc <code>else</code> nosacījumu <b>neraksta</b> – tas nozīmē „visos pārējos gadījumos”.</p>`,
+  questions:[
+    {q:"Ko izvadīs šis kods?",
+     code:'let atzime = 4;\nif (atzime >= 4) {\n    alert("Sekmīgs");\n} else {\n    alert("Nesekmīgs");\n}',
+     options:["Sekmīgs","Nesekmīgs","Sekmīgs un Nesekmīgs","Neko"],
+     correct:0,
+     explain:"4 &gt;= 4 ir <code>true</code> (4 ir vienāds ar 4), tāpēc izpildās zars pēc <code>if</code> – „Sekmīgs”. Zars pēc <code>else</code> tiek izlaists."},
+    {q:"Cik zaru izpildās konstrukcijā if … else?",
+     options:["Abi zari vienmēr","Tieši viens","Neviens, ja nosacījums ir false","Atkarīgs no tā, cik komandu ir figūriekavās"],
+     correct:1,
+     explain:"Ja nosacījums ir <code>true</code>, izpildās pirmais zars, ja <code>false</code> – otrais (<code>else</code>). Tātad vienmēr tieši viens."}
+  ]
+},
+{
+  title:"5. Ievade → pārbaude → izvade tīmekļa lapā",
+  html:`
+  <p>Tagad apvienosim to, ko jau proti: ievades lauku <code>&lt;input&gt;</code>, pogu ar <code>onclick</code>, <code>.value</code> un <code>if … else</code>. Šis ir piemērs no stundas – <b>paroles pārbaude</b>. Apskatīsim to trīs soļos: <b>1)</b> kā lapa izskatās, <b>2)</b> kuri HTML tagi to veido, <b>3)</b> kāds JavaScript kods pieņem lēmumu.</p>
+
+  <h3>1) Kā izskatās lapa</h3>
+  <div class="browser">
+    <div class="browser-bar"><span class="dots"><span></span><span></span><span></span></span><span class="addr">parole.html</span></div>
+    <iframe id="parFrame" title="Paroles pārbaudes lapa" style="height:200px"></iframe>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Izmēģini! Pareizā parole ir <code>Skola2025!</code>. Ievadi vispirms nepareizu paroli, tad pareizo.</p>
+  <p>Atkarībā no ievadītās paroles lapa parāda vienu no diviem paziņojuma logiem:</p>
+  <figure class="pic"><img src="data:image/png;base64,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" alt="Paziņojuma logi: Kļūda! un Pareizi!" style="max-width:440px"><figcaption>Nepareiza parole → „Kļūda!”, pareiza parole → „Pareizi!”</figcaption></figure>
+
+  <h3>2) HTML tagi, kas veido lapu</h3>
+  <p>Šie tagi atrodas starp <code>&lt;body&gt;</code> un <code>&lt;/body&gt;</code>. Tie nosaka, <b>kas ir redzams</b> lapā.</p>
+  ${lineTable(PAR_HTML, "HTML KODS – kas ir lapā", 1)}
+
+  <h3>3) JavaScript kods – kā lapa pieņem lēmumu</h3>
+  <p>Šis kods atrodas starp <code>&lt;script&gt;</code> un <code>&lt;/script&gt;</code> lapas beigās. Dzeltenās rindas ir zarošanās <code>if … else</code>.</p>
+  ${lineTable(PAR_JS, "JAVASCRIPT KODS – ko lapa dara", 1)}
+  <div class="note info"><b>Kā tas strādā:</b> <code>parole.value</code> nolasa ievadīto tekstu → <code>if</code> salīdzina to ar pareizo paroli → ja <b>patiess</b>, izvada „Pareizi!”, ja <b>aplams</b> – „Kļūda!” un notīra lauku.</div>
+  <details class="full"><summary>Rādīt visu lapas kodu vienā gabalā</summary>${codeBlock(PAR_PAGE)}</details>
+
+  <h3>Skaitļi un Number()</h3>
+  <p>Ievades lauka <code>.value</code> vienmēr ir <b>teksts</b>. Ja salīdzini skaitļus, vispirms pārvērt tos ar <code>Number()</code>, citādi salīdzināšana notiks kā tekstiem un rezultāts var būt nepareizs!</p>
+  ${codeBlock('let a = Number(skA.value);\nlet b = Number(skB.value);\nif (a > b) {\n    rez.innerHTML = "Lielākais ir a";\n} else {\n    rez.innerHTML = "Lielākais nav a";\n}')}
+  <div class="note warn">Bez <code>Number()</code>: <code>"10" &gt; "9"</code> ir <code>false</code>, jo teksti tiek salīdzināti pa simboliem, kā vārdi vārdnīcā – „1” nāk pirms „9”. Tāpat <code>"2" + "3"</code> dod <code>"23"</code>, nevis 5.</div>`,
+  questions:[
+    {q:"Ievades laukos ievadīja 10 un 9. Kāds būs nosacījuma a > b rezultāts?",
+     code:'let a = skA.value;\nlet b = skB.value;\nif (a > b) { ... }',
+     options:["true, jo 10 ir lielāks par 9","false, jo bez Number() tiek salīdzināti teksti \"10\" un \"9\"","Programma ziņos par kļūdu","true, jo .value vienmēr ir skaitlis"],
+     correct:1,
+     explain:"<code>.value</code> ir teksts. Teksti tiek salīdzināti pa simboliem: „1” ir pirms „9”, tāpēc <code>\"10\" &gt; \"9\"</code> ir <code>false</code>. Pareizi būtu <code>let a = Number(skA.value);</code>."},
+    {q:"Ko paroles piemērā dara rinda parole.value = \"\"; ?",
+     options:["Pārbauda, vai parole ir tukša","Notīra ievades lauku, lai varētu ievadīt no jauna","Nomaina pareizo paroli","Izvada tukšu paziņojuma logu"],
+     correct:1,
+     explain:"Šī ir <b>piešķiršana</b> (viena <code>=</code>): ievades laukā ieliek tukšu tekstu. Tā lauks tiek notīrīts."}
+  ]
+},
+{
+  title:"6. Dalīšanas atlikums % nosacījumos",
+  html:`
+  <p>Tu jau zini operatoru <code>%</code> – tas dod <b>dalīšanas atlikumu</b>: <code>10 % 3</code> ir 1, jo 10 = 3·3 + 1.</p>
+  <p>Ja skaitlis dalās ar kādu skaitli <b>bez atlikuma</b>, tad atlikums ir 0. To bieži izmanto nosacījumos:</p>
+  ${codeBlock('let n = Number(skN.value);\nif (n % 3 == 0) {\n    rez.innerHTML = "Skaitlis " + n + " dalās ar 3";\n} else {\n    rez.innerHTML = "Skaitlis " + n + " nedalās ar 3";\n}')}
+  <p>Ievadot 12: <code>12 % 3</code> ir 0 → „dalās ar 3”. Ievadot 14: <code>14 % 3</code> ir 2 → „nedalās ar 3”.</p>
+  <div class="note info">Ievēro: rezultāta tekstu var salikt no vairākām daļām ar <code>+</code>: <code>"Skaitlis " + n + " dalās ar 3"</code>.</div>
+  <p>Ar <code>if</code> var arī <b>pasargāt programmu no kļūdas</b> – piemēram, pirms darbības pārbaudīt, vai ievadītie dati ir derīgi, un tikai tad rēķināt.</p>`,
+  questions:[
+    {q:"Kurš nosacījums pārbauda, vai skaitlis n dalās ar 5?",
+     options:["n / 5 == 0","n % 5 == 0","n % 5 == 5","n == 5"],
+     correct:1,
+     explain:"Ja skaitlis dalās ar 5 bez atlikuma, atlikums <code>n % 5</code> ir 0. Piemēram, <code>20 % 5</code> ir 0, bet <code>22 % 5</code> ir 2."},
+    {q:"Kāda ir izteiksmes 17 % 3 vērtība?",
+     options:["5","2","0","5.67"],
+     correct:1,
+     explain:"17 = 3 · 5 + 2, tātad atlikums ir 2. Operators <code>%</code> dod atlikumu, nevis dalījumu."}
+  ]
+},
+{
+  title:"7. Biežākās kļūdas",
+  html:`
+  <p>Pārbaudi savu kodu, vai tajā nav šo kļūdu:</p>
+  <h3>1) = vietā ==</h3>
+  ${codeBlock('if (x = 5) { ... }   // NEPAREIZI – piešķir x vērtību 5\nif (x == 5) { ... }  // PAREIZI – salīdzina')}
+  <h3>2) Semikols pēc nosacījuma</h3>
+  ${codeBlock('if (x > 5); {\n    alert("Liels");   // izpildās VIENMĒR!\n}')}
+  <p>Semikols <code>;</code> pabeidz <code>if</code> priekšrakstu tukšu. Bloks figūriekavās vairs nav saistīts ar <code>if</code> un izpildās vienmēr. Pēc <code>if (...)</code> semikolu neliek!</p>
+  <h3>3) Aizmirsts Number()</h3>
+  <p>Teksts no ievades lauka jāpārvērš skaitlī, pirms to salīdzina ar <code>&gt;</code>, <code>&lt;</code> vai saskaita.</p>
+  <h3>4) Teksts bez pēdiņām</h3>
+  ${codeBlock('alert(Pareizi!);    // NEPAREIZI\nalert("Pareizi!");  // PAREIZI')}
+  <h3>5) Atšķirīgi id nosaukumi</h3>
+  <p>Ja HTML ir <code>id="skA"</code>, tad JavaScript jāraksta tieši <code>skA.value</code> – arī lielie un mazie burti ir svarīgi. <code>ska.value</code> nestrādās.</p>`,
+  questions:[
+    {q:"Kas notiks, ja x ir 2?",
+     code:'let x = 2;\nif (x > 5); {\n    alert("Liels");\n}',
+     options:["Nekas netiks izvadīts, jo 2 nav lielāks par 5","Parādīsies „Liels”, jo semikols pēc if atdala bloku no nosacījuma","Programma ziņos par kļūdu","Parādīsies „false”"],
+     correct:1,
+     explain:"Semikols pēc <code>if (x &gt; 5)</code> nozīmē, ka <code>if</code> beidzas ar tukšu darbību. Bloks <code>{ alert(\"Liels\"); }</code> ir atsevišķs un izpildās vienmēr."},
+    {q:"Kas nav kārtībā šajā rindā?",
+     code:'if (punkti = 10) { alert("Maksimums!"); }',
+     options:["Nekas, tā ir pareiza","Jāraksta If ar lielo burtu","Nosacījumā jāraksta == (salīdzināšana), nevis = (piešķiršana)","Trūkst else"],
+     correct:2,
+     explain:"<code>punkti = 10</code> ieliek mainīgajā 10, nevis salīdzina. Pareizi: <code>if (punkti == 10)</code>. <code>else</code> nav obligāts."}
+  ]
+},
+{
+  title:"8. Dažādi piemēri",
+  html:`
+  <p>Zarošanos izmanto ļoti daudzās programmās. Apskati piemērus un ievēro: katrā ir <b>ievade</b> (<code>.value</code> + <code>Number()</code>), <b>pārbaude</b> (<code>if</code>) un <b>izvade</b> (<code>innerHTML</code> vai <code>alert</code>).</p>
+  ${pieraksts(`<div class="ex-grid">
+    <div class="ex"><div class="kind">if … else</div><h4>Vai ir sals?</h4>${codeBlock('let t = Number(temp.value);\nif (t < 0) {\n    rez.innerHTML = "Sals! Ģērbies silti.";\n} else {\n    rez.innerHTML = "Nav sala.";\n}')}
+      <div class="io"><div style="font-size:13px;color:var(--muted)">Ievade → izvade</div>−5 → <b>Sals! Ģērbies silti.</b><br>3 → <b>Nav sala.</b></div></div>
+    <div class="ex"><div class="kind">if … else</div><h4>Lielākais no diviem skaitļiem</h4>${codeBlock('let a = Number(skA.value);\nlet b = Number(skB.value);\nif (a > b) {\n    rez.innerHTML = "Lielākais: " + a;\n} else {\n    rez.innerHTML = "Lielākais: " + b;\n}')}
+      <div class="io"><div style="font-size:13px;color:var(--muted)">Ievade → izvade</div>7 un 12 → <b>Lielākais: 12</b></div></div>
+    <div class="ex"><div class="kind">vienkāršais if</div><h4>Atlaide 10%, ja pirkums virs 50 €</h4>${codeBlock('let summa = Number(pirkums.value);\nif (summa > 50) {\n    summa = summa * 0.9;\n}\nrez.innerHTML = "Jāmaksā: " + summa.toFixed(2) + " €";')}
+      <div class="io"><div style="font-size:13px;color:var(--muted)">Ievade → izvade</div>60 → <b>Jāmaksā: 54.00 €</b><br>30 → <b>Jāmaksā: 30.00 €</b></div></div>
+    <div class="ex"><div class="kind">if … else ar ==</div><h4>Reizrēķina jautājums</h4>${codeBlock('let atb = Number(prompt("Cik ir 7 · 8?"));\nif (atb == 56) {\n    alert("Pareizi!");\n} else {\n    alert("Mēģini vēl!");\n}')}
+      <div class="io"><div style="font-size:13px;color:var(--muted)">Ievade → izvade</div>56 → <b>Pareizi!</b><br>54 → <b>Mēģini vēl!</b></div></div>
+  </div>`, 'Pieraksti burtnīcā vismaz 2 piemērus')}
+  <div class="note info">Ievēro atlaides piemērā: vienkāršajam <code>if</code> nav <code>else</code>. Ja summa nav lielāka par 50, tā vienkārši paliek nemainīta, un izvade notiek abos gadījumos, jo tā ir <b>pēc</b> figūriekavām.</div>`,
+  questions:[
+    {q:"Atlaides piemērā ievadīja 50. Ko izvadīs programma?",
+     options:["Jāmaksā: 45.00 €","Jāmaksā: 50.00 €","Neko, jo nosacījums ir aplams","Jāmaksā: 5.00 €"],
+     correct:1,
+     explain:"50 &gt; 50 ir <code>false</code> (50 nav lielāks par 50), tāpēc atlaide netiek piemērota. Izvades rinda ir ārpus <code>if</code>, tā izpildās vienmēr → „Jāmaksā: 50.00 €”."},
+    {q:"Piemērā „Lielākais no diviem skaitļiem” ievadīja 9 un 9. Ko izvadīs?",
+     options:["Lielākais: 9","Neko","Lielākais: 18","Programma ziņos par kļūdu"],
+     correct:0,
+     explain:"9 &gt; 9 ir <code>false</code>, tāpēc izpildās <code>else</code> zars un izvada b vērtību – „Lielākais: 9”."}
+  ]
+},
+{
+  title:"9. Gatava tīmekļa lapa: viss kopā",
+  html:`
+  <p>Šī ir pilnīgi gatava tīmekļa lapa ar zarošanos. Augšā redzams, <b>kā lapa izskatās</b> pārlūkā – tā darbojas, izmēģini! Zemāk ir <b>viss tās kods</b>, un katrai rindai blakus ir <b>paskaidrojums</b>.</p>
+  <h3>Kā izskatās lapa</h3>
+  <div class="browser">
+    <div class="browser-bar"><span class="dots"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></span><span class="addr">atrakcija.html</span></div>
+    <iframe id="demoFrame" title="Gatavās lapas piemērs"></iframe>
+  </div>
+  <p style="font-size:15px;color:var(--muted)">Izmēģini: ievadi 120, tad 140, tad 175. Kurā gadījumā izpildās <code>if</code> zars, kurā – <code>else</code>?</p>
+  <h3>Kods un paskaidrojumi</h3>
+  <p style="font-size:15px">Dzeltenās rindas ir zarošanās <code>if … else</code>.</p>
+  ${webTableHtml()}
+  <details class="full"><summary>Rādīt visu kodu vienā gabalā (var nokopēt un izmēģināt)</summary>${codeBlock(WEB_CODE)}</details>`,
+  questions:[
+    {q:"Lapā ievadīja 140. Kāds teksts un kādā krāsā parādīsies?",
+     options:["„Vari braukt!” zaļā krāsā","„Vēl jāpaaugas līdz 140 cm.” sarkanā krāsā","Abi teksti","Nekas neparādīsies"],
+     correct:0,
+     explain:"140 &gt;= 140 ir <code>true</code>, jo 140 ir vienāds ar 140. Izpildās <code>if</code> zars: zaļš „Vari braukt!”."},
+    {q:"Kurā koda rindā ir nosacījums?",
+     options:["10. rindā","15. rindā","16. rindā","19. rindā"],
+     correct:2,
+     explain:"16. rindā ir <code>if (a &gt;= 140)</code> – nosacījums apaļajās iekavās. 19. rindā ir <code>else</code>, tam nosacījuma nav."}
+  ]
+}
+];
+
+/* ---------- kontrolsaraksti pēc katras sadaļas ---------- */
+const PIERAKSTS_ITEM = "Es pierakstīju burtnīcā visu, kas atzīmēts ar pildspalvu.";
+const JAUT_ITEM = "Ja radās jautājumi, es tos pierakstīju burtnīcā.";
+const CHECKS = [
+  [PIERAKSTS_ITEM,"Es zinu, kas ir zarošanās.","Es zinu, kas ir nosacījums.","Es zinu, ko nozīmē patiess (true) un aplams (false).",JAUT_ITEM],
+  [PIERAKSTS_ITEM,"Es zinu visus 6 salīdzināšanas operatorus.","Es saprotu atšķirību starp = un ==.","Es protu pareizi pierakstīt >= un <=.",JAUT_ITEM],
+  [PIERAKSTS_ITEM,"Es protu uzrakstīt vienkāršo if.","Es zinu, ka nosacījumu raksta ( ), bet darbības – { }.","Es saprotu, ka vienkāršajā if nekas nenotiek, ja nosacījums ir aplams.",JAUT_ITEM],
+  [PIERAKSTS_ITEM,"Es protu uzrakstīt if … else.","Es zinu, ka vienmēr izpildās tieši viens zars.","Es protu nolasīt blokshēmu ar diviem zariem.",JAUT_ITEM],
+  ["Es saprotu, kā ar .value nolasa ievadīto vērtību.","Es zinu, kāpēc vajag Number().","Es saprotu paroles pārbaudes piemēru.",JAUT_ITEM],
+  ["Es zinu, ko dod operators %.","Es protu pārbaudīt, vai skaitlis dalās ar citu skaitli.",JAUT_ITEM],
+  ["Es zinu biežākās kļūdas un protu tās atrast savā kodā.",JAUT_ITEM],
+  [PIERAKSTS_ITEM,"Katrā piemērā es atrodu ievadi, pārbaudi un izvadi.","Es saprotu, kad piemērā lietots vienkāršais if, bet kad if … else.",JAUT_ITEM],
+  ["Es saprotu, kā HTML un JavaScript kods ir saistīti ar id.","Es saprotu katru gatavās lapas koda rindu.","Es varētu pats izveidot līdzīgu lapu.",JAUT_ITEM]
+];
+function checklistHtml(si){
+  const items = CHECKS[si] || [];
+  return `<div class="checklist" id="cl${si}"><div class="cl-title">✔ Kontrolsaraksts: vai viss ir pierakstīts un saprotams?</div>
+    <div style="font-size:15px;color:var(--muted);margin-bottom:4px">Atzīmē katru punktu. Kad visi atzīmēti, atvērsies jautājumi par šo daļu.</div>
+    ${items.map((t,i)=>`<label><input type="checkbox" id="cl_${si}_${i}" onchange="parbauditSarakstu(${si})"><span>${esc(t)}</span></label>`).join("")}
+    <div class="cl-note">${PEN}<span>Ja kaut kas nav skaidrs – <b>izlasi tekstu vēlreiz</b> un <b>pieraksti savu jautājumu burtnīcā</b>. Materiāla beigās varēsi to nosūtīt skolotājai.</span></div>
+    <div style="margin-top:14px"><button class="btn big" id="go${si}" disabled onclick="uzJautajumiem(${si})">Viss pierakstīts un skaidrs – uz jautājumiem →</button></div>
+  </div>`;
+}
+function parbauditSarakstu(si){
+  const all = CHECKS[si].every((t,i)=>document.getElementById(`cl_${si}_${i}`).checked);
+  document.getElementById("go"+si).disabled = !all;
+}
+
+/* =========================================================
+   10 KONTROLJAUTĀJUMI
+   ========================================================= */
+const FINAL = [
+  {q:"Kādas vērtības var būt nosacījumam if priekšrakstā?",
+   options:["Jebkurš teksts","Tikai skaitļi no 0 līdz 10","true vai false","Tikai mainīgā nosaukums"], correct:2,
+   explain:"Nosacījuma rezultāts vienmēr ir <code>true</code> vai <code>false</code>."},
+  {q:"Dots: let x = 7; Kāda ir izteiksmes x != 7 vērtība?",
+   options:["true","false","7","0"], correct:1,
+   explain:"<code>!=</code> nozīmē „nav vienāds”. x ir vienāds ar 7, tāpēc „nav vienāds” ir <code>false</code>."},
+  {q:"Ko izvadīs šis kods?",
+   code:'let a = 10;\nlet b = 3;\nif (a % b == 1) {\n    alert("Jā");\n} else {\n    alert("Nē");\n}',
+   options:["Jā","Nē","1","Neko"], correct:0,
+   explain:"10 % 3 ir 1 (10 = 3·3 + 1), tātad nosacījums ir <code>true</code> un izvada „Jā”."},
+  {q:"Kurš operators nozīmē „mazāks vai vienāds ar”?",
+   options:["=<","<","<=","!="], correct:2,
+   explain:"Pareizi ir <code>&lt;=</code> – vispirms zīme <code>&lt;</code>, tad <code>=</code>."},
+  {q:"Ko izvadīs šis kods?",
+   code:'let t = 0;\nif (t > 0) {\n    alert("Silts");\n} else {\n    alert("Auksts");\n}',
+   options:["Silts","Auksts","Silts un Auksts","Neko"], correct:1,
+   explain:"0 &gt; 0 ir <code>false</code> (0 nav lielāks par 0), tāpēc izpildās <code>else</code> zars – „Auksts”."},
+  {q:"Kad izpildās else zars?",
+   options:["Vienmēr pēc if zara","Kad nosacījums ir true","Kad nosacījums ir false","Tikai tad, ja programmā ir kļūda"], correct:2,
+   explain:"<code>else</code> nozīmē „citādi” – tas izpildās tikai tad, ja nosacījums ir <code>false</code>."},
+  {q:"Laukos ievadīja 5 un 3. Ko izvadīs programma?",
+   code:'let a = skA.value;\nlet b = skB.value;\nif (a + b == 8) {\n    alert("Pareizi");\n} else {\n    alert("Kļūda");\n}',
+   options:["Pareizi","Kļūda","8","53"], correct:1,
+   explain:"Bez <code>Number()</code> vērtības ir teksti, un <code>\"5\" + \"3\"</code> dod <code>\"53\"</code>, nevis 8. Tāpēc nosacījums ir <code>false</code> → „Kļūda”."},
+  {q:"Kurš nosacījums pārbauda, vai skaitlis n ir NEPĀRA?",
+   options:["n % 2 == 0","n % 2 != 0","n / 2 == 1","n % 2 == 2"], correct:1,
+   explain:"Nepāra skaitlim, dalot ar 2, paliek atlikums (1), tātad <code>n % 2 != 0</code>. <code>n % 2 == 0</code> pārbaudītu pāra skaitli."},
+  {q:"Kurš kods izvada paziņojumu, ja dalītājs b ir 0?",
+   options:["if (b = 0) { alert(\"Dalīt ar 0 nedrīkst!\"); }","if (b != 0) { alert(\"Dalīt ar 0 nedrīkst!\"); }","if (b == 0) { alert(\"Dalīt ar 0 nedrīkst!\"); }","if b == 0 alert(\"Dalīt ar 0 nedrīkst!\");"], correct:2,
+   explain:"Jāsalīdzina ar <code>==</code>, nosacījumam jābūt iekavās un darbībai – figūriekavās. <code>!=</code> darbotos tieši otrādi."},
+  {q:"Kāda būs mainīgā t vērtība pēc koda izpildes?",
+   code:'let x = 12;\nlet t = "";\nif (x > 10) {\n    t = "liels";\n}\nif (x % 2 == 0) {\n    t = t + " pāra";\n}',
+   options:["\"liels\"","\" pāra\"","\"liels pāra\"","\"\" (tukšs)"], correct:2,
+   explain:"Abi <code>if</code> ir atsevišķi un tiek pārbaudīti abi. 12 &gt; 10 → t = \"liels\". 12 % 2 == 0 → t = \"liels\" + \" pāra\" = \"liels pāra\"."}
+];
+
+/* =========================================================
+   STĀVOKLIS
+   ========================================================= */
+let skolens = {vards:"",uzvards:"",klase:""};
+const midAnswers = {};   // id -> {chosen, ok}
+let finalResults = null;
+let pdfBlobName = "";
+
+/* ---------- renderēšana ---------- */
+function optionsHtml(name, options){
+  return options.map((o,i)=>
+    `<label class="opt" id="${name}_o${i}"><input type="radio" name="${name}" value="${i}"><span>${esc(o)}</span></label>`
+  ).join("");
+}
+
+const JEDZIENI_HTML = `
+<section class="card hidden" id="jedz">
+  <span class="tag">Kopsavilkums</span>
+  <h2>Galvenie jēdzieni</h2>
+  <p class="lead">Šie ir četri svarīgākie šodienas jēdzieni. Pirms kontroljautājumiem pārliecinies, ka saproti katru no tiem.</p>
+  <div class="pieraksts"><div class="pen-badge">${PEN}Pieraksti burtnīcā jēdzienus</div>
+  <div class="terms">
+    <div class="term"><div class="t">Zarošanās</div><div class="en">priekšraksts<br><code>if … else</code></div>
+      Programmas daļa, kurā programma <b>izvēlas</b>, kuru darbību izpildīt, atkarībā no nosacījuma. Programmas ceļš sadalās zaros.</div>
+    <div class="term"><div class="t">Nosacījums</div><div class="en">piemēram,<br><code>atzime &gt;= 4</code></div>
+      Izteiksme (jautājums), kuru programma pārbauda. Tās rezultāts var būt tikai <b>patiess</b> vai <b>aplams</b>.</div>
+    <div class="term"><div class="t">Patiess</div><div class="en"><code>true</code></div>
+      Nosacījums <b>izpildās</b> („jā”). Piemēram, <code>5 &gt; 3</code> ir patiess. Tad izpilda zaru pēc <code>if</code>.</div>
+    <div class="term"><div class="t">Aplams</div><div class="en"><code>false</code></div>
+      Nosacījums <b>neizpildās</b> („nē”). Piemēram, <code>2 &gt; 3</code> ir aplams. Tad izpilda zaru pēc <code>else</code> (ja tāds ir).</div>
+  </div>
+  </div>
+</section>`;
+
+function renderContent(){
+  const c = document.getElementById("content");
+  let html = "";
+  SECTIONS.forEach((s,si)=>{
+    html += `<section class="card sec${si>0?" hidden":""}" id="sec${si}">
+      <div class="sec-head"><h2>${s.title}</h2><span class="sec-status" id="st${si}"></span>
+        <button class="btn ghost small hidden" id="tog${si}" onclick="toggleTeksts(${si})">Atvērt tekstu</button></div>
+      <div class="lesson" id="les${si}">${s.html}</div>
+      ${checklistHtml(si)}
+      <div class="quiz hidden" id="quiz${si}"><div class="quiz-title">Jautājumi par šo daļu – atbildi pareizi uz visiem, lai turpinātu</div>`;
+    s.questions.forEach((q,qi)=>{
+      const id = `s${si}q${qi}`;
+      html += `<div class="q" id="${id}">
+        <div class="qtext">${esc(q.q)}</div>
+        ${q.code?codeBlock(q.code):""}
+        ${optionsHtml(id,q.options)}
+        <div class="qactions">
+          <button class="btn" id="${id}_b" onclick="parbauditJautajumu(${si},${qi})">Pārbaudīt</button>
+          <span class="verdict" id="${id}_v"></span>
+        </div>
+        <div class="explain" id="${id}_e">${q.explain}</div>
+      </div>`;
+    });
+    const last = si===SECTIONS.length-1;
+    html += `<div class="sec-done hidden" id="done${si}">
+        <div class="sd-text">✔ Lieliski! Visas atbildes ir pareizas.</div>
+        <button class="btn big" onclick="nakamaDala(${si})">${last?"Uz kopsavilkumu un gala testu →":"Nākamā daļa →"}</button>
+      </div></div></section>`;
+  });
+  html += JEDZIENI_HTML;
+  c.innerHTML = html;
+  const fr = document.getElementById("demoFrame");
+  if(fr) fr.srcdoc = WEB_CODE;
+  const pf = document.getElementById("parFrame");
+  if(pf) pf.srcdoc = PAR_PAGE.replace("</head>", ALERT_SHIM + "</head>");
+
+  let f = "";
+  FINAL.forEach((q,i)=>{
+    const id = `f${i}`;
+    f += `<div class="q" id="${id}">
+      <div class="qtext"><span class="num-badge">${i+1}</span>${esc(q.q)}</div>
+      ${q.code?codeBlock(q.code):""}
+      ${optionsHtml(id,q.options)}
+      <div class="qactions"><span class="verdict" id="${id}_v"></span></div>
+      <div class="explain" id="${id}_e">${q.explain}</div>
+    </div>`;
+  });
+  document.getElementById("finalQs").innerHTML = f;
+  updateProgress();
+}
+
+function chosenOf(name){
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? Number(el.value) : null;
+}
+
+function lockQuestion(id, nOpts, chosen, correct){
+  for(let i=0;i<nOpts;i++){
+    const lab = document.getElementById(`${id}_o${i}`);
+    lab.classList.add("disabled");
+    lab.querySelector("input").disabled = true;
+    if(i===correct) lab.classList.add("correct");
+    else if(i===chosen) lab.classList.add("wrong");
+  }
+}
+
+/* ---------- soļi: teksts → saraksts → jautājumi → nākamā daļa ---------- */
+let pabeigtasDalas = 0;
+
+function raditTekstu(si, show){
+  document.getElementById("les"+si).classList.toggle("hidden", !show);
+  document.getElementById("tog"+si).textContent = show ? "Paslēpt tekstu" : "Atvērt tekstu";
+}
+function toggleTeksts(si){
+  const hidden = document.getElementById("les"+si).classList.contains("hidden");
+  raditTekstu(si, hidden);
+}
+function uzJautajumiem(si){
+  document.getElementById("cl"+si).classList.add("hidden");
+  document.getElementById("quiz"+si).classList.remove("hidden");
+  document.getElementById("tog"+si).classList.remove("hidden");
+  raditTekstu(si, false);
+  document.getElementById("sec"+si).scrollIntoView({behavior:"smooth",block:"start"});
+}
+function nakamaDala(si){
+  const sec = document.getElementById("sec"+si);
+  sec.classList.add("sec-closed");
+  document.getElementById("quiz"+si).classList.add("hidden");
+  raditTekstu(si, false);
+  document.getElementById("st"+si).textContent = "✔ Pabeigta";
+  pabeigtasDalas = Math.max(pabeigtasDalas, si+1);
+  let next;
+  if(si+1 < SECTIONS.length){
+    next = document.getElementById("sec"+(si+1));
+  } else {
+    document.getElementById("jedz").classList.remove("hidden");
+    document.getElementById("final").classList.remove("hidden");
+    next = document.getElementById("jedz");
+  }
+  next.classList.remove("hidden");
+  updateProgress();
+  next.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- starpjautājumi (līdz pareizai atbildei) ---------- */
+function parbauditJautajumu(si,qi){
+  const q = SECTIONS[si].questions[qi];
+  const id = `s${si}q${qi}`;
+  const rec = midAnswers[id] || (midAnswers[id] = {attempts:0, ok:false, firstOk:false});
+  if(rec.ok) return;
+  const chosen = chosenOf(id);
+  const v = document.getElementById(id+"_v");
+  if(chosen===null){ v.className="verdict bad"; v.textContent="Vispirms izvēlies atbildi!"; return; }
+  rec.attempts++;
+  if(chosen===q.correct){
+    rec.ok = true; if(rec.attempts===1) rec.firstOk = true;
+    lockQuestion(id, q.options.length, chosen, q.correct);
+    v.className = "verdict ok";
+    v.textContent = rec.attempts===1 ? "✔ Pareizi!" : `✔ Pareizi! (${rec.attempts}. mēģinājumā)`;
+    document.getElementById(id+"_e").classList.add("show");
+    document.getElementById(id+"_b").disabled = true;
+    const allOk = SECTIONS[si].questions.every((x,j)=>midAnswers[`s${si}q${j}`] && midAnswers[`s${si}q${j}`].ok);
+    if(allOk){
+      const d = document.getElementById("done"+si);
+      d.classList.remove("hidden");
+      d.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  } else {
+    const lab = document.getElementById(`${id}_o${chosen}`);
+    lab.classList.add("wrong","disabled");
+    const inp = lab.querySelector("input"); inp.checked = false; inp.disabled = true;
+    v.className = "verdict bad";
+    v.textContent = "✘ Nepareizi. Teksts ir atvērts augšā – izlasi to vēlreiz un izvēlies citu atbildi.";
+    raditTekstu(si, true);
+  }
+  updateProgress();
+}
+
+function midTotal(){ return SECTIONS.reduce((s,x)=>s+x.questions.length,0); }
+function midCorrect(){ return Object.values(midAnswers).filter(a=>a.firstOk).length; }
+function midRetries(){
+  const out=[];
+  SECTIONS.forEach((s,si)=>s.questions.forEach((q,qi)=>{
+    const r = midAnswers[`s${si}q${qi}`];
+    if(r && r.attempts>1) out.push(`${si+1}. daļa: ${q.q} – ${r.attempts} mēģinājumi`);
+  }));
+  return out;
+}
+
+function updateProgress(){
+  const total = SECTIONS.length + 1;
+  const done = pabeigtasDalas + (finalResults?1:0);
+  document.getElementById("progressBar").style.width = (done/total*100)+"%";
+  const lbl = document.getElementById("stepLabel");
+  if(lbl){
+    lbl.textContent = finalResults ? "Pabeigts" :
+      (pabeigtasDalas < SECTIONS.length ? `Daļa ${pabeigtasDalas+1} no ${SECTIONS.length}` : "Gala tests");
+  }
+}
+
+/* ---------- demo ---------- */
+function demoPieslegties(){
+  const pareiza_parole = "Skola2025!";
+  const inp = document.getElementById("demoParole");
+  const out = document.getElementById("demoOut");
+  if(inp.value == pareiza_parole){
+    out.style.color="var(--ok)"; out.textContent="Pareizi! (izpildījās if zars)";
+  } else {
+    out.style.color="var(--bad)"; out.textContent="Kļūda! (izpildījās else zars, lauks notīrīts)";
+    inp.value = "";
+  }
+}
+
+/* ---------- sākums ---------- */
+function sakt(){
+  const v = document.getElementById("inVards").value.trim();
+  const u = document.getElementById("inUzvards").value.trim();
+  const k = document.getElementById("inKlase").value.trim();
+  const err = document.getElementById("startErr");
+  if(!v || !u || !k){ err.textContent = "Lūdzu, ievadi vārdu, uzvārdu un klasi."; return; }
+  skolens = {vards:v, uzvards:u, klase:k};
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("whoLabel").textContent = `${v} ${u}, ${k}`;
+  renderContent();
+  document.getElementById("content").classList.remove("hidden");
+  window.scrollTo({top:0});
+}
+
+/* ---------- kontroltests ---------- */
+function trukstosie(){
+  const missing = [];
+  FINAL.forEach((q,i)=>{ if(chosenOf("f"+i)===null) missing.push(i+1); });
+  return missing;
+}
+function sagatavotParbaudi(){
+  if(finalResults) return;
+  const err = document.getElementById("finalErr");
+  const missing = trukstosie();
+  if(missing.length){
+    err.textContent = "Neatbildēti jautājumi: " + missing.join(", ") + ". Atbildi uz visiem!";
+    document.getElementById("f"+(missing[0]-1)).scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  err.textContent = "";
+  document.getElementById("btnFinal").classList.add("hidden");
+  const cb = document.getElementById("confirmBox");
+  cb.classList.remove("hidden");
+  cb.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function atceltParbaudi(){
+  document.getElementById("confirmBox").classList.add("hidden");
+  document.getElementById("btnFinal").classList.remove("hidden");
+}
+
+function parbauditTestu(){
+  if(finalResults) return;
+  const err = document.getElementById("finalErr");
+  if(trukstosie().length){ atceltParbaudi(); sagatavotParbaudi(); return; }
+  document.getElementById("confirmBox").classList.add("hidden");
+  document.getElementById("btnFinal").classList.remove("hidden");
+  err.textContent = "";
+
+  let score = 0;
+  const rows = FINAL.map((q,i)=>{
+    const id = "f"+i;
+    const chosen = chosenOf(id);
+    const ok = chosen===q.correct;
+    if(ok) score++;
+    lockQuestion(id, q.options.length, chosen, q.correct);
+    const v = document.getElementById(id+"_v");
+    v.className = "verdict " + (ok?"ok":"bad");
+    v.textContent = ok ? "✔ Pareizi" : "✘ Nepareizi";
+    document.getElementById(id+"_e").classList.add("show");
+    return {nr:i+1, q:q.q, code:q.code||"", atbilde:q.options[chosen], pareiza:q.options[q.correct], ok};
+  });
+
+  finalResults = {
+    score, total:FINAL.length,
+    procenti: Math.round(score/FINAL.length*100),
+    mid: midCorrect(), midAnswered: Object.keys(midAnswers).length, midAll: midTotal(),
+    laiks: new Date().toLocaleString("lv-LV"),
+    jautajumi: document.getElementById("jautajumi").value.trim(),
+    retries: midRetries(),
+    rows
+  };
+  document.getElementById("jautajumi").readOnly = true;
+  document.getElementById("btnFinal").disabled = true;
+  document.getElementById("btnFinal").textContent = "Tests pārbaudīts";
+  updateProgress();
+
+  const box = document.getElementById("resultBox");
+  box.classList.add("show");
+  box.style.background = "var(--hl-pale)"; box.style.borderColor = "var(--hl)";
+  document.getElementById("scoreLine").textContent = `Tavs rezultāts: ${score} no ${FINAL.length} (${finalResults.procenti}%)`;
+  document.getElementById("resultTable").innerHTML =
+    '<table class="res"><tr><th>Nr.</th><th>Tava atbilde</th><th>Pareizā atbilde</th><th>Rezultāts</th></tr>' +
+    rows.map(x=>`<tr><td>${x.nr}</td><td>${esc(x.atbilde)}</td><td>${esc(x.pareiza)}</td><td class="${x.ok?"ok":"bad"}">${x.ok?"✔ Pareizi":"✘ Nepareizi"}</td></tr>`).join("") +
+    '</table>';
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+
+  try { izveidotPDF(); } catch(e){ pdfKluda(); }
+  try { sutitEpastu(); } catch(e){ document.getElementById("mailStatus").textContent = "⚠ E-pastu neizdevās nosūtīt. Saglabā PDF failu un iesniedz to skolotājai."; document.getElementById("btnResend").classList.remove("hidden"); }
+}
+
+function pdfKluda(){
+  document.getElementById("pdfStatus").textContent = "⚠ PDF failu neizdevās lejupielādēt automātiski. Spied „Saglabāt PDF caur drukāšanu” un izvēlies „Saglabāt kā PDF”.";
+}
+function drukatPDF(){
+  if(!finalResults) return;
+  document.getElementById("printArea").innerHTML = pdfHtml();
+  try { window.print(); } catch(e){}
+}
+
+/* ---------- PDF ---------- */
+function pdfHtml(){
+  const r = finalResults;
+  const td = 'style="border:1px solid #999;padding:5px 6px;vertical-align:top"';
+  const th = 'style="border:1px solid #999;padding:6px;background:#F3ECE1;text-align:left"';
+  let rows = r.rows.map(x=>`
+    <tr style="page-break-inside:avoid">
+      <td ${td}>${x.nr}</td>
+      <td ${td}>${esc(x.q)}${x.code?`<div style="font-family:Courier New,monospace;font-size:9px;white-space:pre;background:#f4f5f8;margin-top:4px;padding:4px">${esc(x.code)}</div>`:""}</td>
+      <td ${td}>${esc(x.atbilde)}</td>
+      <td ${td}>${esc(x.pareiza)}</td>
+      <td style="border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:center;font-weight:bold;color:${x.ok?"#1f8a4c":"#c62f3a"}">${x.ok?"Pareizi":"Nepareizi"}</td>
+    </tr>`).join("");
+  return `
+  <div style="font-family:Arial,sans-serif;font-size:11px;color:#1d2433;padding:6px">
+    <h2 style="margin:0 0 4px;font-size:17px">${TEMATS} – testa rezultāti</h2>
+    <table style="border-collapse:collapse;margin:8px 0 12px;font-size:12px">
+      <tr><td style="padding:2px 12px 2px 0"><b>Skolēns:</b></td><td>${esc(skolens.vards)} ${esc(skolens.uzvards)}</td></tr>
+      <tr><td style="padding:2px 12px 2px 0"><b>Klase:</b></td><td>${esc(skolens.klase)}</td></tr>
+      <tr><td style="padding:2px 12px 2px 0"><b>Datums, laiks:</b></td><td>${r.laiks}</td></tr>
+      <tr><td style="padding:2px 12px 2px 0"><b>Gala tests:</b></td><td><b>${r.score} no ${r.total} (${r.procenti}%)</b></td></tr>
+      <tr><td style="padding:2px 12px 2px 0"><b>Daļu jautājumi:</b></td><td>${r.mid} no ${r.midAll} pareizi ar pirmo mēģinājumu</td></tr>
+    </table>
+    <div style="border:1px solid #E9852B;background:#FDF3E6;padding:6px 8px;margin:0 0 10px;font-size:11px">
+      <b>Jautājumi skolotājai:</b><br>${r.jautajumi ? esc(r.jautajumi).replace(/\n/g,"<br>") : "<i>nav</i>"}
+    </div>
+    ${r.retries.length ? `<div style="margin:0 0 10px;font-size:10.5px"><b>Daļu jautājumi, kuros vajadzēja vairākus mēģinājumus:</b><ul style="margin:3px 0 0 16px;padding:0">${r.retries.map(t=>"<li>"+esc(t)+"</li>").join("")}</ul></div>` : ""}
+    <div style="font-weight:bold;font-size:12px;margin:4px 0">Gala tests</div>
+    <table style="border-collapse:collapse;width:100%;font-size:10.5px">
+      <thead><tr><th ${th}>Nr.</th><th ${th}>Jautājums</th><th ${th}>Skolēna atbilde</th><th ${th}>Pareizā atbilde</th><th ${th}>Rezultāts</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function pdfElement(){
+  const el = document.createElement("div");
+  el.style.width = "190mm";
+  el.style.background = "#fff";
+  el.innerHTML = pdfHtml();
+  return el;
+}
+
+function failaNosaukums(){
+  const clean = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_");
+  return `${clean(skolens.uzvards)}_${clean(skolens.vards)}_${clean(skolens.klase)}_if_tests.pdf`;
+}
+
+function izveidotPDF(){
+  if(!finalResults) return;
+  const st = document.getElementById("pdfStatus");
+  if(typeof html2pdf === "undefined"){ pdfKluda(); return; }
+  st.textContent = "Veido PDF failu…";
+  const atpakal = window.scrollY;
+  window.scrollTo(0,0);
+  html2pdf().set({
+    margin:[10,10,10,10],
+    filename: failaNosaukums(),
+    image:{type:"jpeg",quality:0.95},
+    html2canvas:{scale:2,scrollX:0,scrollY:0},
+    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+    pagebreak:{mode:["css","legacy"],avoid:"tr"}
+  }).from(pdfElement()).save()
+    .then(()=>{ window.scrollTo(0,atpakal); st.textContent = "✔ Rezultāti saglabāti PDF failā: " + failaNosaukums() + " (skaties mapē „Lejupielādes”). Ja faila tur nav, spied „Saglabāt PDF caur drukāšanu”."; })
+    .catch(()=>{ window.scrollTo(0,atpakal); pdfKluda(); });
+}
+
+/* ---------- e-pasts (FormSubmit) ---------- */
+function sutitEpastu(){
+  if(!finalResults) return;
+  const r = finalResults;
+  const st = document.getElementById("mailStatus");
+  const resend = document.getElementById("btnResend");
+  st.textContent = "Sūta rezultātus skolotājai…";
+  resend.classList.add("hidden");
+
+  const data = {
+    _subject: `If tests: ${skolens.vards} ${skolens.uzvards}, ${skolens.klase} – ${r.score}/${r.total}`,
+    _template: "table",
+    _captcha: "false",
+    "Skolēns": `${skolens.vards} ${skolens.uzvards}`,
+    "Klase": skolens.klase,
+    "Datums, laiks": r.laiks,
+    "Gala tests": `${r.score} no ${r.total} (${r.procenti}%)`,
+    "Daļu jautājumi": `${r.mid} no ${r.midAll} pareizi ar pirmo mēģinājumu`,
+    "Vairāki mēģinājumi": r.retries.length ? r.retries.join(" | ") : "nav",
+    "Jautājumi skolotājai": r.jautajumi || "nav"
+  };
+  r.rows.forEach(x=>{
+    data[`${String(x.nr).padStart(2,"0")}. jautājums`] =
+      `${x.ok?"✔ PAREIZI":"✘ NEPAREIZI"} | Atbilde: ${x.atbilde} | Pareizā: ${x.pareiza}`;
+  });
+
+  fetch("https://formsubmit.co/ajax/" + SKOLOTAJAS_EPASTS, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body: JSON.stringify(data)
+  })
+  .then(res=>res.json())
+  .then(j=>{
+    if(String(j.success)==="true"){
+      st.textContent = "✔ Rezultāti nosūtīti skolotājai uz e-pastu.";
+    } else {
+      console.warn("FormSubmit:", j);
+      st.textContent = "⚠ E-pastu neizdevās nosūtīt" + (j && j.message ? " (" + j.message + ")" : "") + ". Saglabā PDF failu un iesniedz to skolotājai.";
+      resend.classList.remove("hidden");
+    }
+  })
+  .catch(()=>{
+    st.textContent = "⚠ E-pastu neizdevās nosūtīt (nav savienojuma). Saglabā PDF failu un iesniedz to skolotājai.";
+    resend.classList.remove("hidden");
+  });
+}
+
+/* brīdinājums, ja aizver lapu pirms testa beigām */
+window.addEventListener("beforeunload", e=>{
+  if(skolens.vards && !finalResults){ e.preventDefault(); e.returnValue=""; }
+});
+</script>
+</body>
+</html>
