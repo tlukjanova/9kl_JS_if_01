@@ -253,6 +253,10 @@
    IESTATĪJUMI
    ========================================================= */
 const SKOLOTAJAS_EPASTS = "tlukjanova78@gmail.com";
+
+/* >>> Google Apps Script tīmekļa lietotnes adrese (beidzas ar /exec).
+   Ielīmē to starp pēdiņām. Ja adrese ir tukša, rezultāti tiek sūtīti caur FormSubmit. <<< */
+const APPS_SCRIPT_URL = "";
 const TEMATS = "JavaScript: zarošanās priekšraksts if";
 
 /* ---------- vienkārša koda izcelšana ---------- */
@@ -969,8 +973,14 @@ function parbauditTestu(){
     '</table>';
   box.scrollIntoView({behavior:"smooth",block:"start"});
 
-  try { izveidotPDF(); } catch(e){ pdfKluda(); }
-  try { sutitEpastu(); } catch(e){ document.getElementById("mailStatus").textContent = "⚠ E-pastu neizdevās nosūtīt. Saglabā PDF failu un iesniedz to skolotājai."; document.getElementById("btnResend").classList.remove("hidden"); }
+  document.getElementById("mailStatus").textContent = "Gatavo rezultātus nosūtīšanai skolotājai…";
+  Promise.resolve()
+    .then(()=>izveidotPDF())
+    .catch(()=>{ pdfKluda(); return null; })
+    .then(()=>{
+      try { sutitEpastu(); }
+      catch(e){ epastaKluda(""); }
+    });
 }
 
 function pdfKluda(){
@@ -1030,35 +1040,79 @@ function failaNosaukums(){
   return `${clean(skolens.uzvards)}_${clean(skolens.vards)}_${clean(skolens.klase)}_if_tests.pdf`;
 }
 
+let pdfDataUri = null;
+
 function izveidotPDF(){
-  if(!finalResults) return;
+  if(!finalResults) return Promise.resolve(null);
   const st = document.getElementById("pdfStatus");
-  if(typeof html2pdf === "undefined"){ pdfKluda(); return; }
+  if(typeof html2pdf === "undefined"){ pdfKluda(); return Promise.resolve(null); }
   st.textContent = "Veido PDF failu…";
   const atpakal = window.scrollY;
   window.scrollTo(0,0);
-  html2pdf().set({
+  return html2pdf().set({
     margin:[10,10,10,10],
     filename: failaNosaukums(),
-    image:{type:"jpeg",quality:0.95},
+    image:{type:"jpeg",quality:0.92},
     html2canvas:{scale:2,scrollX:0,scrollY:0},
     jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
     pagebreak:{mode:["css","legacy"],avoid:"tr"}
-  }).from(pdfElement()).save()
-    .then(()=>{ window.scrollTo(0,atpakal); st.textContent = "✔ Rezultāti saglabāti PDF failā: " + failaNosaukums() + " (skaties mapē „Lejupielādes”). Ja faila tur nav, spied „Saglabāt PDF caur drukāšanu”."; })
-    .catch(()=>{ window.scrollTo(0,atpakal); pdfKluda(); });
+  }).from(pdfElement()).toPdf().get("pdf").then(pdf=>{
+    window.scrollTo(0,atpakal);
+    try { pdfDataUri = pdf.output("datauristring"); } catch(e){ pdfDataUri = null; }
+    try {
+      pdf.save(failaNosaukums());
+      st.textContent = "✔ Rezultāti saglabāti PDF failā: " + failaNosaukums() + " (skaties mapē „Lejupielādes”). Ja faila tur nav, spied „Saglabāt PDF caur drukāšanu”.";
+    } catch(e){ pdfKluda(); }
+    return pdfDataUri;
+  }).catch(()=>{ window.scrollTo(0,atpakal); pdfKluda(); return null; });
 }
 
-/* ---------- e-pasts (FormSubmit) ---------- */
+/* ---------- e-pasts ---------- */
+function epastaKluda(iemesls){
+  document.getElementById("mailStatus").textContent =
+    "⚠ Rezultātus neizdevās nosūtīt skolotājai" + (iemesls ? " (" + iemesls + ")" : "") +
+    ". Saglabā PDF failu un iesniedz to skolotājai, vai spied „Sūtīt skolotājai vēlreiz”.";
+  document.getElementById("btnResend").classList.remove("hidden");
+}
+
 function sutitEpastu(){
   if(!finalResults) return;
+  const st = document.getElementById("mailStatus");
+  document.getElementById("btnResend").classList.add("hidden");
+  st.textContent = "Sūta rezultātus skolotājai…";
+  if(APPS_SCRIPT_URL) sutitAppsScript(); else sutitFormSubmit();
+}
+
+/* 1) Google Apps Script – sūta no skolotājas Gmail, ar PDF pielikumu, un ieraksta Google tabulā */
+function sutitAppsScript(){
   const r = finalResults;
   const st = document.getElementById("mailStatus");
-  const resend = document.getElementById("btnResend");
-  st.textContent = "Sūta rezultātus skolotājai…";
-  resend.classList.add("hidden");
+  const payload = {
+    vards: skolens.vards, uzvards: skolens.uzvards, klase: skolens.klase,
+    laiks: r.laiks, score: r.score, total: r.total, procenti: r.procenti,
+    mid: r.mid, midAll: r.midAll, retries: r.retries, jautajumi: r.jautajumi,
+    rows: r.rows.map(x=>({nr:x.nr, q:x.q, atbilde:x.atbilde, pareiza:x.pareiza, ok:x.ok})),
+    pdf: pdfDataUri || "", pdfName: failaNosaukums()
+  };
+  // teksta formāts (text/plain), lai pārlūks nesūtītu papildu CORS pieprasījumu
+  fetch(APPS_SCRIPT_URL, { method:"POST", body: JSON.stringify(payload) })
+    .then(res=>res.json())
+    .then(j=>{
+      if(j && (j.success===true || String(j.success)==="true")){
+        st.textContent = "✔ Rezultāti" + (payload.pdf ? " un PDF fails" : "") + " nosūtīti skolotājai uz e-pastu.";
+      } else {
+        console.warn("Apps Script:", j);
+        epastaKluda(j && j.message ? j.message : "");
+      }
+    })
+    .catch(err=>{ console.warn(err); epastaKluda("nav savienojuma ar Google"); });
+}
 
-  const data = {
+/* 2) FormSubmit – klasiskā formas iesniegšana (slēptā logā, lapa netiek pamesta) */
+function sutitFormSubmit(){
+  const r = finalResults;
+  const st = document.getElementById("mailStatus");
+  const fields = {
     _subject: `If tests: ${skolens.vards} ${skolens.uzvards}, ${skolens.klase} – ${r.score}/${r.total}`,
     _template: "table",
     _captcha: "false",
@@ -1071,29 +1125,43 @@ function sutitEpastu(){
     "Jautājumi skolotājai": r.jautajumi || "nav"
   };
   r.rows.forEach(x=>{
-    data[`${String(x.nr).padStart(2,"0")}. jautājums`] =
-      `${x.ok?"✔ PAREIZI":"✘ NEPAREIZI"} | Atbilde: ${x.atbilde} | Pareizā: ${x.pareiza}`;
+    fields[`${String(x.nr).padStart(2,"0")}. jautājums`] =
+      `${x.ok?"PAREIZI":"NEPAREIZI"} | Atbilde: ${x.atbilde} | Pareizā: ${x.pareiza}`;
   });
 
-  fetch("https://formsubmit.co/ajax/" + SKOLOTAJAS_EPASTS, {
-    method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body: JSON.stringify(data)
-  })
-  .then(res=>res.json())
-  .then(j=>{
-    if(String(j.success)==="true"){
-      st.textContent = "✔ Rezultāti nosūtīti skolotājai uz e-pastu.";
-    } else {
-      console.warn("FormSubmit:", j);
-      st.textContent = "⚠ E-pastu neizdevās nosūtīt" + (j && j.message ? " (" + j.message + ")" : "") + ". Saglabā PDF failu un iesniedz to skolotājai.";
-      resend.classList.remove("hidden");
-    }
-  })
-  .catch(()=>{
-    st.textContent = "⚠ E-pastu neizdevās nosūtīt (nav savienojuma). Saglabā PDF failu un iesniedz to skolotājai.";
-    resend.classList.remove("hidden");
+  // slēpts logs, kurā atveras FormSubmit atbilde
+  let frame = document.getElementById("fsFrame");
+  if(!frame){
+    frame = document.createElement("iframe");
+    frame.name = "fsFrame"; frame.id = "fsFrame";
+    frame.style.cssText = "position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0";
+    document.body.appendChild(frame);
+  }
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "https://formsubmit.co/" + SKOLOTAJAS_EPASTS;
+  form.target = "fsFrame";
+  form.acceptCharset = "UTF-8";
+  form.style.display = "none";
+  Object.entries(fields).forEach(([k,v])=>{
+    const inp = document.createElement("input");
+    inp.type = "hidden"; inp.name = k; inp.value = v;
+    form.appendChild(inp);
   });
+  document.body.appendChild(form);
+
+  let gatavs = false;
+  frame.onload = ()=>{
+    if(gatavs) return; gatavs = true;
+    st.textContent = "✔ Rezultāti nosūtīti skolotājai uz e-pastu.";
+    form.remove();
+  };
+  setTimeout(()=>{
+    if(gatavs) return; gatavs = true;
+    epastaKluda("serveris neatbildēja");
+    form.remove();
+  }, 20000);
+  try { form.submit(); } catch(e){ gatavs = true; epastaKluda(""); form.remove(); }
 }
 
 /* brīdinājums, ja aizver lapu pirms testa beigām */
